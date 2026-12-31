@@ -1,0 +1,59 @@
+name: Simple AI Social Bot
+
+on:
+  workflow_dispatch: # Lets you run it anytime with one tap
+  schedule:
+    - cron: '0 9 * * 1' # Auto-runs every Monday at 9:00 AM UTC (2:30 PM IST)
+
+permissions:
+  contents: write
+
+jobs:
+  make-posts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Gemini SDK
+        run: pip install google-genai
+
+      - name: Generate Posts
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - << 'EOF'
+          import os
+          from datetime import date
+          from google import genai
+
+          TOPIC = "Hindi and Urdu shayari and poetry posts"
+
+          client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+          res = client.models.generate_content(
+              model="gemini-3.5-flash-lite",
+              contents=(
+                  f"Write 3 short social media post ideas about {TOPIC}. "
+                  "For each, include a hook, short caption, and 5 hashtags."
+              ),
+          )
+
+          text = (res.text or "").strip()
+          if not text:
+              raise RuntimeError("Empty response from Gemini API")
+
+          with open("posts.md", "a", encoding="utf-8") as f:
+              f.write(f"\n\n## {date.today()}\n\n{text}\n")
+          EOF
+
+      - name: Save to posts.md
+        run: |
+          git config user.name "AI Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add posts.md
+          git diff --cached --quiet && exit 0
+          git commit -m "New AI posts"
+          git push
