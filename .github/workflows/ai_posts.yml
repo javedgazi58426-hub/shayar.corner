@@ -1,9 +1,10 @@
-name: Simple AI Social Bot
+
+          name: Simple AI Social Bot
 
 on:
-  workflow_dispatch: # Lets you run it anytime with one tap
+  workflow_dispatch:
   schedule:
-    - cron: '0 9 * * *' # Auto-runs every day at 9:00 AM UTC (2:30 PM IST)
+    - cron: '0 9 * * *'
 
 permissions:
   contents: write
