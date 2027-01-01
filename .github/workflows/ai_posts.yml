@@ -1,5 +1,4 @@
-
-          name: Simple AI Social Bot
+ name: Simple AI Social Bot
 
 on:
   workflow_dispatch:
