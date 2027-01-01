@@ -9,11 +9,17 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: posts-bot-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   make-posts:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -73,4 +79,5 @@ jobs:
           git add posts.md
           git diff --cached --quiet && exit 0
           git commit -m "New AI posts"
-          git push
+          git pull --rebase --autostash origin main
+          git push origin main
